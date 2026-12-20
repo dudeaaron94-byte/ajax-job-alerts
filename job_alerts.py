@@ -178,19 +178,13 @@ def matches(job):
     if now - job["date"] > timedelta(days=MAX_AGE_DAYS):
         return False
 
-    if not job["link"].startswith("https://"):
-        return False
-
-    return True
-
-
 def main():
     seen = load_seen()
     found = 0
 
- if not feeds:
-    print("No job feeds configured yet.")
-    return
+    if not FEED_URLS:
+        print("No job feeds configured yet.")
+        return
 
     for feed_url in FEED_URLS:
         try:
@@ -203,6 +197,7 @@ def main():
                 job_id = hashlib.sha256(
                     job["link"].encode()
                 ).hexdigest()
+
 
                 if job_id in seen:
                     continue
