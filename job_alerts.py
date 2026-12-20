@@ -170,12 +170,17 @@ def matches(job):
     if job["date"] is None:
         return False
 
+  
+    # Only accept listings with a verifiable posting date.
+    if job["date"] is None:
+        return False
+
     now = datetime.now(timezone.utc)
 
     if job["date"] > now + timedelta(days=1):
         return False
 
-     if now - job["date"] > timedelta(days=MAX_AGE_DAYS):
+    if now - job["date"] > timedelta(days=MAX_AGE_DAYS):
         return False
 
     return True
@@ -184,6 +189,7 @@ def matches(job):
 def main():
     seen = load_seen()
     found = 0
+
 
     if not FEED_URLS:
         print("No job feeds configured yet.")
