@@ -189,13 +189,8 @@ def main():
     found = 0
 
     if not FEED_URLS:
-        telegram(
-            "Ajax Job Alerts is running!\n\n"
-            "The Telegram connection is ready, but job feeds "
-            "still need to be configured."
-        )
-        print("No job feeds configured yet.")
-        return
+    print("No job feeds configured yet.")
+    return
 
     for feed_url in FEED_URLS:
         try:
