@@ -1,0 +1,42 @@
+
+name: Ajax Job Alerts
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/5 * * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  search-jobs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Search for jobs and send alerts
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          JOB_FEED_URLS: ${{ vars.JOB_FEED_URLS }}
+        run: python job_alerts.py
+
+      - name: Save duplicate tracking
+        run: |
+          if [ -f seen_jobs.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add seen_jobs.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Update job alert history"
+              git push
+            fi
+          fi
