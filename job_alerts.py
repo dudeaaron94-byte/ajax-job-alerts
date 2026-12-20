@@ -170,11 +170,6 @@ def matches(job):
     if job["date"] is None:
         return False
 
-  
-    # Only accept listings with a verifiable posting date.
-    if job["date"] is None:
-        return False
-
     now = datetime.now(timezone.utc)
 
     if job["date"] > now + timedelta(days=1):
@@ -185,28 +180,34 @@ def matches(job):
 
     return True
 
-
 def main():
     seen = load_seen()
     found = 0
 
-
     if not FEED_URLS:
-        print("No job feeds configured yet.")
+        print("ERROR: No job feeds configured.")
         return
+
+    print(f"Job feeds configured: {len(FEED_URLS)}")
 
     for feed_url in FEED_URLS:
         try:
+            print(f"Checking feed: {feed_url}")
+
             jobs = fetch_feed(feed_url)
+            print(f"Jobs downloaded: {len(jobs)}")
+
+            matched = 0
 
             for job in jobs:
                 if not matches(job):
                     continue
 
+                matched += 1
+
                 job_id = hashlib.sha256(
                     job["link"].encode()
                 ).hexdigest()
-
 
                 if job_id in seen:
                     continue
@@ -221,15 +222,17 @@ def main():
                 )
 
                 telegram(message)
+                print(f"Telegram message sent: {job['title']}")
+
                 seen.add(job_id)
                 found += 1
 
+            print(f"Jobs matching your filters: {matched}")
+
         except Exception as error:
-            print(f"Feed error: {error}")
+            print(f"ERROR checking feed: {error}")
 
     save_seen(seen)
     print(f"Finished. New jobs sent: {found}")
 
 
-if __name__ == "__main__":
-    main()
