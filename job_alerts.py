@@ -188,7 +188,7 @@ def main():
     seen = load_seen()
     found = 0
 
-    if not FEED_URLS:
+ if not feeds:
     print("No job feeds configured yet.")
     return
 
