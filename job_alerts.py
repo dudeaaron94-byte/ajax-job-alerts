@@ -175,8 +175,11 @@ def matches(job):
     if job["date"] > now + timedelta(days=1):
         return False
 
-    if now - job["date"] > timedelta(days=MAX_AGE_DAYS):
+     if now - job["date"] > timedelta(days=MAX_AGE_DAYS):
         return False
+
+    return True
+
 
 def main():
     seen = load_seen()
